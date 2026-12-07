@@ -1,8 +1,33 @@
 import { useState } from 'react';
 import { Activity, BrainCircuit, Database, Mic, ShieldCheck, Square } from 'lucide-react';
+import { createSession } from '../lib/api';
 
-export default function Dashboard() {
-  const [sessionActive, setSessionActive] = useState(false);
+type DashboardProps = {
+  onStartSession: (sessionId: string) => void;
+};
+
+export default function Dashboard({ onStartSession }: DashboardProps) {
+  const [creating, setCreating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleStart = async () => {
+    setCreating(true);
+    setError(null);
+    try {
+      const session = await createSession({
+        title: 'Quick Practice',
+        role_target: 'Software Engineer',
+        company: '',
+        mode: 'mock',
+        notes: 'Created from dashboard',
+      });
+      onStartSession(session.id);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to create session');
+    } finally {
+      setCreating(false);
+    }
+  };
 
   return (
     <>
@@ -43,22 +68,19 @@ export default function Dashboard() {
       <section className="session-panel">
         <div>
           <div className="panel-title">
-            <span className={`status-dot ${sessionActive ? 'live' : ''}`}></span>
-            <h3>{sessionActive ? 'Practice session active' : 'Ready for a practice session'}</h3>
+            <span className="status-dot"></span>
+            <h3>Ready for a practice session</h3>
           </div>
-          <p>
-            {sessionActive
-              ? 'This starter session is a UI demonstration. No microphone or screen is being captured.'
-              : 'Start a local practice workspace. Capture features are not enabled in this starter build.'}
-          </p>
+          <p>Start a local practice workspace. Capture features are not enabled in this starter build.</p>
+          {error && <p style={{ color: '#ef4444', marginTop: 8 }}>{error}</p>}
         </div>
         <button
-          className={sessionActive ? 'stop-button' : 'primary-button'}
-          onClick={() => setSessionActive(v => !v)}
+          className="primary-button"
+          onClick={handleStart}
+          disabled={creating}
+          style={{ opacity: creating ? 0.6 : 1 }}
         >
-          {sessionActive
-            ? <><Square size={15} /> End demo session</>
-            : <><Activity size={16} /> Start demo session</>}
+          {creating ? <><Activity size={16} /> Creating...</> : <><Activity size={16} /> Start session</>}
         </button>
       </section>
 

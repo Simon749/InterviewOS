@@ -22,6 +22,7 @@ const viewTitles: Record<ViewId, string> = {
 export default function App() {
   const [view, setView] = useState<ViewId>('dashboard');
   const [apiState, setApiState] = useState<ApiState>('checking');
+  const [selectedSessionId, setSelectedSessionId] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -46,8 +47,16 @@ export default function App() {
           </div>
         </header>
 
-        {view === 'dashboard' && <Dashboard />}
-        {view === 'sessions' && <PracticeSessions />}
+        {view === 'dashboard' && (
+          <Dashboard onStartSession={(id) => { setSelectedSessionId(id); setView('sessions'); }} />
+        )}
+        {view === 'sessions' && (
+          <PracticeSessions
+            selectedId={selectedSessionId}
+            onSelect={(id) => setSelectedSessionId(id)}
+            onBack={() => setSelectedSessionId(null)}
+          />
+        )}
         {view === 'knowledge' && <KnowledgeBase />}
         {view === 'coding' && <CodingPractice />}
         {view === 'settings' && <SettingsView />}
