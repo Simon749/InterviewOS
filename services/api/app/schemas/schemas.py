@@ -1,4 +1,4 @@
-from typing import Literal
+from typing import Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -9,6 +9,7 @@ class SessionCreate(BaseModel):
     company: str = Field(default="", max_length=120)
     mode: Literal["mock", "live_assist", "coding"] = "mock"
     notes: str = Field(default="", max_length=4000)
+    status: Optional[str] = None  
 
 
 class SessionUpdate(BaseModel):
