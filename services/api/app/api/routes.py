@@ -15,7 +15,7 @@ async def capabilities() -> dict[str, object]:
     return {
         "ai_mode": settings.ai_mode,
         "modules": {
-            "sessions": "planned",
+            "sessions": "ready",
             "transcription": "planned",
             "visual_understanding": "planned",
             "knowledge_base": "planned",
